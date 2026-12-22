@@ -1,0 +1,133 @@
+# Default configuration for Netflix Prize Rating Prediction Benchmark
+project:
+  name: "netflix-prize-rcm-benchmark"
+  seed: 42
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  sample_dir: "data/processed_sample"
+  output_dir: "outputs"
+
+preprocessing:
+  sample_num_users: 5000
+  sample_num_movies: 2000
+  sample_min_user_ratings: 20
+
+training:
+  # Auto-selects 'cuda' if available, otherwise 'cpu'
+  device: "auto"
+  use_amp: true
+  num_workers: 0
+  early_stopping_patience: 4
+  clip_min: 1.0
+  clip_max: 5.0
+  # Probe scoring for history-based models (svdpp, timesvdpp, deep_autorec, seq_transformer):
+  # use train ∪ val as the user's known history. Causal: verify_data checks val <= probe in time.
+  probe_context_with_val: true
+  # BellKor protocol: after early stopping on val, refit on train ∪ val for best_epoch epochs
+  # and score probe with the refit model (~2x training time). Also: run_experiment --refit-full
+  refit_on_train_val: false
+
+models:
+  bias_baseline:
+    epochs: 15
+    batch_size: 131072
+    lr: 0.01
+    # Per-sample L2 (ALS-WR / SGD style): each rating penalizes only the rows it uses.
+    # AdamW decoupled decay at lr*wd ~ 1e-5/step was almost no regularization, so it is off.
+    weight_decay: 0.0
+    bias_reg: 0.005
+
+  biased_mf:
+    embedding_dim: 128
+    epochs: 25
+    batch_size: 131072
+    lr: 0.005
+    # Per-sample L2 (ALS-WR / SGD style): each rating penalizes only the rows it uses.
+    # AdamW decoupled decay at lr*wd ~ 1e-5/step was almost no regularization, so it is off.
+    weight_decay: 0.0
+    bias_weight_decay: 0.0
+    reg: 0.03
+    bias_reg: 0.005
+
+  timemf:
+    embedding_dim: 128
+    num_time_bins: 30
+    use_time: true
+    use_implicit: false
+    beta: 0.4
+    epochs: 25
+    batch_size: 131072
+    lr: 0.004
+    # Per-sample L2 (ALS-WR / SGD style): each rating penalizes only the rows it uses.
+    # AdamW decoupled decay at lr*wd ~ 1e-5/step was almost no regularization, so it is off.
+    weight_decay: 0.0
+    bias_weight_decay: 0.0
+    reg: 0.03
+    bias_reg: 0.005
+
+  svdpp:
+    embedding_dim: 96
+    num_time_bins: 30
+    use_time: false
+    use_implicit: true
+    max_implicit_hist: 128
+    beta: 0.4
+    epochs: 20
+    batch_size: 32768
+    lr: 0.003
+    # Per-sample L2 (ALS-WR / SGD style): each rating penalizes only the rows it uses.
+    # AdamW decoupled decay at lr*wd ~ 1e-5/step was almost no regularization, so it is off.
+    weight_decay: 0.0
+    bias_weight_decay: 0.0
+    reg: 0.03
+    bias_reg: 0.005
+
+  timesvdpp:
+    embedding_dim: 96
+    num_time_bins: 30
+    use_time: true
+    use_implicit: true
+    max_implicit_hist: 128
+    beta: 0.4
+    epochs: 22
+    batch_size: 32768
+    lr: 0.003
+    # Per-sample L2 (ALS-WR / SGD style): each rating penalizes only the rows it uses.
+    # AdamW decoupled decay at lr*wd ~ 1e-5/step was almost no regularization, so it is off.
+    weight_decay: 0.0
+    bias_weight_decay: 0.0
+    reg: 0.03
+    bias_reg: 0.005
+
+  deep_autorec:
+    hidden_dims: [512, 256]
+    dropout: 0.70
+    dense_refeed_steps: 1
+    epochs: 45
+    batch_size: 256
+    lr: 0.001
+    weight_decay: 0.0005
+
+  seq_transformer:
+    d_model: 128
+    n_heads: 4
+    n_layers: 2
+    max_seq_len: 128
+    dropout: 0.2
+    epochs: 20
+    batch_size: 256
+    lr: 0.0015
+    weight_decay: 0.001
+
+ensemble:
+  ridge_alphas: [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]
+  gbdt_val_split: 0.2
+  gbdt_n_estimators: 300
+  gbdt_learning_rate: 0.05
+  gbdt_max_depth: 5
+
+benchmarks:
+  cinematch_quiz_rmse: 0.9514
+  grand_prize_quiz_rmse: 0.8563

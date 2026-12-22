@@ -1,0 +1,11 @@
+# Dữ liệu lớn & gói nén upload Kaggle (vượt giới hạn 100MB của GitHub)
+data/
+dist/
+
+# File tạm khi smoke-test trên CPU & cache Python
+outputs/smoke_test/
+outputs/checkpoints/
+outputs/predictions/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

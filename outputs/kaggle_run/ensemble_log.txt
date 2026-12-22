@@ -1,0 +1,22 @@
+Data directory  : /kaggle/input/datasets/tuantc2306/data-and-code/data/processed
+Output directory: /kaggle/working/outputs
+Compute device  : cuda
+Loaded dataset: users=480,189, movies=17,770, train=97,664,546, val=1,407,566, probe=1,408,395
+
+=== Stage 6: Ensembling 7 models: ['bias_baseline', 'biased_mf', 'timemf', 'svdpp', 'timesvdpp', 'deep_autorec', 'seq_transformer'] ===
+/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+  Ridge 5-fold OOF val RMSE=0.8667 (in-sample val RMSE below is optimistic)
+  -> [ensemble_ridge] Val RMSE=0.8667 | Probe RMSE=0.8966 | Probe MAE=0.6914
+  -> [ensemble_nnls] Val RMSE=0.8669 | Probe RMSE=0.8969 | Probe MAE=0.6915
+  -> [ensemble_gbdt] Val RMSE=0.8628 | Probe RMSE=0.8951 | Probe MAE=0.6900
+  Ridge weights: {'bias_baseline': -0.067, 'biased_mf': 0.073, 'timemf': 0.138, 'svdpp': 0.124, 'timesvdpp': 0.107, 'deep_autorec': 0.111, 'seq_transformer': 0.544}
+  Ensembling finished in 40.1s.
+Data directory  : /kaggle/input/datasets/tuantc2306/data-and-code/data/processed
+Output directory: /kaggle/working/outputs
+Compute device  : cuda
+Loaded dataset: users=480,189, movies=17,770, train=97,664,546, val=1,407,566, probe=1,408,395
+
+=== Research reports & plots generated at: /kaggle/working/outputs/reports ===
